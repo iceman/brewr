@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use super::Category;
 use super::system::{self, OutputToString};
 
+#[derive(Default)]
 pub(super) struct Subcommand {
 	pub(super) result: String,
 }
@@ -11,9 +12,12 @@ pub(super) struct Subcommand {
 impl Subcommand {
 	// constructors
 	pub(super) fn update() -> Self {
-		Self::stderr(
-			system::execute(&["update"])
-		)
+		let update = system::execute(&["update"]);
+		if update.stdout == b"Already up-to-date.\n" {
+			Self::default()
+		} else {
+			Self::stderr(update)
+		}
 	}
 	
 	pub(super) fn desc(items: &[&str]) -> Self {
@@ -114,10 +118,6 @@ impl Subcommand {
 	
 	pub(super) fn array(&self) -> [Vec<&str>; 2] {
 		self.cols().into()
-	}
-	
-	pub(super) fn contains_new_items(&self) -> bool {
-		!self.result.contains("Already up-to-date")
 	}
 	
 	pub(super) fn contains_results(&self) -> bool {

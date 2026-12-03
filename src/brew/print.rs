@@ -40,7 +40,7 @@ impl Brew {
 	}
 	
 	fn print_new_items(&self, update: Subcommand) {
-		if update.contains_new_items() {
+		if update.contains_results() {
 			Category::all().into_par_iter().for_each(|category| {
 				if let Some(new_items) = update.extract_new_items(&category) {
 					println!(
